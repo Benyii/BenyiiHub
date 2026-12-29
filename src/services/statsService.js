@@ -1,6 +1,7 @@
 // src/services/statsService.js
 const pool = require('../config/database');
 const logger = require('../config/logger');
+const { announceLevelUp } = require('./levelUpService');
 
 /**
  * Devuelve la fila de stats del usuario o la crea si no existe.
