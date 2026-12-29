@@ -12,6 +12,7 @@ const { sendLogToAllGuilds } = require('../services/logChannelService');
 const { logStatusForAllGuilds } = require('../services/statusLogService');
 const { startTwitchWatcher } = require('../services/twitchWatcher');
 const { reloadAllRolePanels } = require('../services/rolePanelService');
+const { startActivityRotation } = require('../services/activityService');
 
 /**
  * Devuelve el primer canal de texto donde el bot pueda enviar mensajes.
@@ -63,6 +64,7 @@ module.exports = {
     try {
       startTwitchWatcher(client);
       reloadAllRolePanels(client);
+      startActivityRotation(client);
       logger.info('Twitch watcher y paneles de roles inicializados.');
     } catch (err) {
       logger.error('Error inicializando servicios de fondo:', err);

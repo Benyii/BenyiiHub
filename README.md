@@ -130,7 +130,7 @@ src/
 ├── events/            # Handlers de eventos de Discord
 ├── services/          # Lógica de negocio y acceso a BD
 ├── utils/             # Helpers: audit logs, embeds, diff de permisos, plantillas
-└── config/            # database.js, config.js, logger.js, easterEggMessages.js
+└── config/            # database.js, config.js, logger.js, easterEggMessages.js, activityMessages.js
 ```
 
 ---
