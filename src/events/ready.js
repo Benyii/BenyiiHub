@@ -37,6 +37,21 @@ function findFirstWritableTextChannel(guild) {
   return null;
 }
 
+/**
+ * Carga todos los miembros en caché. Sin esto Discord no nos da el estado
+ * anterior de quien aún no ha interactuado, y no se puede saber qué cambió.
+ */
+async function cacheAllMembers(client) {
+  for (const guild of client.guilds.cache.values()) {
+    try {
+      const members = await guild.members.fetch();
+      logger.info(`Miembros en caché de ${guild.name}: ${members.size}`);
+    } catch (err) {
+      logger.error(`Error cargando miembros del guild ${guild.id}:`, err);
+    }
+  }
+}
+
 module.exports = {
   name: 'clientReady',
   once: true,
@@ -52,6 +67,9 @@ module.exports = {
     } catch (err) {
       logger.error('Error inicializando servicios de fondo:', err);
     }
+
+    // En segundo plano: no retrasa el resto del arranque.
+    cacheAllMembers(client);
 
     // 1) Sincronizar guilds con la DB
     await syncGuilds(client);

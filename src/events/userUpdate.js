@@ -5,12 +5,12 @@
 //   - nombre visible / global (globalName)
 //   - nombre de usuario / @handle (username)
 //
-// Cada tipo se registra en un mensaje separado, en el canal de user event log
-// de cada servidor que el bot comparte con ese usuario.
+// Cada tipo se registra en un mensaje separado, en cada servidor que el bot
+// comparte con ese usuario: canal de user event log o, si no hay, el de admin.
 // El apodo por servidor (nickname) y el avatar por servidor se registran aparte
 // en guildMemberUpdate.js.
 
-const { sendUserEventLog } = require('../services/userEventLogService');
+const { sendProfileLog, downloadAvatarChange } = require('../services/profileLogService');
 const logger = require('../config/logger');
 
 module.exports = {
@@ -33,22 +33,24 @@ module.exports = {
       const userTag = `${newUser.tag} (${newUser.id})`;
       const nowTs = Math.floor(Date.now() / 1000);
 
+      const photos = changedAvatar ? await downloadAvatarChange(oldUser, newUser) : null;
+
       for (const guild of guilds.values()) {
         const guildId = guild.id;
 
         if (changedAvatar) {
-          await sendUserEventLog(client, guildId, {
+          await sendProfileLog(client, guildId, {
             title: 'Cambio de foto de perfil',
             description:
               `🖼️ **Cambio de foto de perfil**\n` +
               `Usuario: ${userTag}\n` +
               `Hora: <t:${nowTs}:F>`,
-            imageUrl: newUser.displayAvatarURL({ size: 256 })
+            photos
           });
         }
 
         if (changedGlobalName) {
-          await sendUserEventLog(client, guildId, {
+          await sendProfileLog(client, guildId, {
             title: 'Cambio de nombre visible',
             description:
               `🏷️ **Cambio de nombre visible (global)**\n` +
@@ -60,7 +62,7 @@ module.exports = {
         }
 
         if (changedUsername) {
-          await sendUserEventLog(client, guildId, {
+          await sendProfileLog(client, guildId, {
             title: 'Cambio de nombre de usuario',
             description:
               `🔤 **Cambio de nombre de usuario (@username)**\n` +

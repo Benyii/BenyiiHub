@@ -35,6 +35,11 @@ module.exports = {
     // Guardar/actualizar el guild en la base de datos
     await upsertGuild(guild.id, guild.name);
 
+    // Necesario para conocer el estado anterior en guildMemberUpdate/userUpdate
+    guild.members.fetch().catch(err =>
+      logger.error(`Error cargando miembros del guild ${guild.id}:`, err)
+    );
+
     const channel = findFirstWritableTextChannel(guild);
     if (!channel) {
       logger.warn(`No se encontró canal para mensaje de bienvenida en guild ${guild.id}`);

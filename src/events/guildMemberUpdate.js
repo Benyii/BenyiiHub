@@ -1,6 +1,7 @@
 // src/events/guildMemberUpdate.js
 const { sendAdminEventLog } = require('../services/adminEventLogService');
 const { AuditLogEvent, getExecutorLine, getExecutorAndReason } = require('../utils/auditLogHelper');
+const { sendProfileLog, downloadAvatarChange } = require('../services/profileLogService');
 const { getWelcomeBoostSettings } = require('../services/guildService');
 const { generateBoostImage } = require('../services/welcomeImageService');
 const logger = require('../config/logger');
@@ -10,6 +11,11 @@ module.exports = {
   async execute(oldMember, newMember, client) {
     try {
       if (!newMember.guild) return;
+
+      // Miembro que no estaba en caché: el "antes" llega vacío (sin roles, apodo
+      // ni boost) y cualquier cambio de perfil parecería un cambio de roles.
+      if (oldMember.partial) return;
+
       const guild = newMember.guild;
       const guildId = guild.id;
 
@@ -85,10 +91,10 @@ module.exports = {
           `${newMember.avatar ? 'Estableció una foto propia para este servidor.' : 'Quitó la foto propia de este servidor.'}\n` +
           `Hora: <t:${nowTs}:F>`;
 
-        await sendAdminEventLog(client, guildId, {
+        await sendProfileLog(client, guildId, {
           title: 'Cambio de foto de perfil (servidor)',
           description,
-          imageUrl: newMember.displayAvatarURL({ size: 256 })
+          photos: await downloadAvatarChange(oldMember, newMember)
         });
       }
 

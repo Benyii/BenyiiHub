@@ -20,8 +20,8 @@ Tres canales de log independientes configurables por servidor:
 | Canal | Eventos |
 |---|---|
 | **Log principal** | Errores y estado del bot, Twitch |
-| **User event log** | Mensajes borrados/editados, conexiones de voz |
-| **Admin event log** | Bans, kicks, cambios de roles/canales, timeouts, moves forzados |
+| **User event log** | Mensajes borrados/editados, conexiones de voz, cambios de foto (anterior y nueva), nombre visible y username. Los cambios de perfil van al admin event log si este canal no está configurado |
+| **Admin event log** | Bans, kicks, cambios de roles/canales/apodos, timeouts, moves forzados |
 
 Cada tipo de log puede activarse/desactivarse independientemente.
 
